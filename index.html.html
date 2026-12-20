@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>የወንጌል አርበኞች የመጽሐፍ ቅዱስ ጥናት</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Noto Sans Ethiopic', sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen">
+
+  <!-- 1. LOGIN PAGE -->
+  <section id="loginSection" class="min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-lg p-8 border border-slate-200">
+      <div class="text-center mb-6">
+        <h1 class="text-2xl font-bold text-indigo-900">የወንጌል አርበኞች</h1>
+        <p class="text-sm text-slate-500 mt-1">የመጽሐፍ ቅዱስ ጥናትና ፈተና መግቢያ</p>
+      </div>
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label class="block text-sm font-semibold mb-1">ኢሜይል / መለያ</label>
+          <input id="loginEmail" type="email" required placeholder="admin@gospelwarriors.local"
+            class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-sm font-semibold mb-1">ፓስወርድ</label>
+          <input id="loginPassword" type="password" required placeholder="••••••••"
+            class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <button type="submit"
+          class="w-full bg-indigo-700 hover:bg-indigo-800 text-white font-semibold py-2.5 rounded-lg transition">
+          ግባ (Login)
+        </button>
+      </form>
+      <p id="loginError" class="text-red-600 text-sm mt-3 hidden"></p>
+      <p class="text-xs text-slate-400 text-center mt-5">
+        አካውንት በራስ አይከፈትም — ማናጀሩ የሰጠውን መረጃ ብቻ ይጠቀሙ።
+      </p>
+    </div>
+  </section>
+
+  <!-- 2. APP SHELL (ADMIN & STUDENT) -->
+  <section id="appSection" class="hidden min-h-screen flex flex-col">
+    <header class="bg-indigo-900 text-white px-6 py-4 flex flex-wrap items-center justify-between gap-3 shadow">
+      <div>
+        <h2 class="font-bold text-lg">የወንጌል አርበኞች የመጽሐፍ ቅዱስ ጥናት</h2>
+        <p id="userBadge" class="text-xs text-indigo-200"></p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="logoutBtn" class="bg-rose-600 hover:bg-rose-700 text-sm px-4 py-2 rounded-lg">ውጣ</button>
+      </div>
+    </header>
+
+    <div class="flex-1 max-w-6xl w-full mx-auto p-6 grid grid-cols-1 md:grid-cols-4 gap-6">
+      <!-- Sidebar -->
+      <aside id="navMenu" class="bg-white rounded-xl shadow p-4 space-y-2 h-fit md:col-span-1"></aside>
+
+      <!-- Main Content -->
+      <main class="md:col-span-3 space-y-6">
+        <!-- Lessons -->
+        <div id="tab-lessons" class="tab-panel bg-white rounded-xl shadow p-6 space-y-4">
+          <h3 class="text-xl font-bold text-indigo-900">ትምህርቶች (ጽሁፍ፣ ድምጽ፣ ቪዲዮ)</h3>
+          <form id="lessonForm" class="hidden space-y-3 border-b pb-5">
+            <input id="lessonTitle" type="text" required placeholder="የትምህርቱ ርዕስ" class="w-full px-3 py-2 border rounded-lg" />
+            <select id="lessonType" class="w-full px-3 py-2 border rounded-lg">
+              <option value="text">ጽሁፍ</option>
+              <option value="audio">ድምጽ (Audio URL - MP3/Drive/Cloudinary)</option>
+              <option value="video">ቪዲዮ (YouTube / Video URL)</option>
+            </select>
+            <textarea id="lessonContent" rows="4" required placeholder="ጽሁፉን ወይም የድምጽ/ቪዲዮ ሊንኩን ያስገቡ" class="w-full px-3 py-2 border rounded-lg"></textarea>
+            <button class="bg-indigo-700 text-white px-5 py-2 rounded-lg">ትምህርት ጫን</button>
+          </form>
+          <div id="lessonsList" class="space-y-3"></div>
+        </div>
+
+        <!-- Exams -->
+        <div id="tab-exams" class="tab-panel hidden bg-white rounded-xl shadow p-6 space-y-4">
+          <h3 class="text-xl font-bold text-indigo-900">ፈተናዎች (ምርጫ እና አጭር መልስ)</h3>
+          <form id="examForm" class="hidden space-y-3 border-b pb-5">
+            <input id="examQuestion" type="text" required placeholder="ጥያቄው" class="w-full px-3 py-2 border rounded-lg" />
+            <select id="examType" class="w-full px-3 py-2 border rounded-lg">
+              <option value="multiple_choice">ምርጫ</option>
+              <option value="short_answer">አጭር መልስ</option>
+            </select>
+            <input id="examOptions" type="text" placeholder="ምርጫዎች በኮማ ይለዩ (ለምሳሌ፡ ሐ፣ ሉቃስ፣ ዮሐንስ፣ ማቴዎስ)" class="w-full px-3 py-2 border rounded-lg" />
+            <input id="examAnswer" type="text" placeholder="ትክክለኛ መልስ (ለምርጫ)" class="w-full px-3 py-2 border rounded-lg" />
+            <button class="bg-indigo-700 text-white px-5 py-2 rounded-lg">ፈተና አክል</button>
+          </form>
+          <div id="examsList" class="space-y-4"></div>
+        </div>
+
+        <!-- Comments & Results -->
+        <div id="tab-comments" class="tab-panel hidden bg-white rounded-xl shadow p-6 space-y-4">
+          <h3 class="text-xl font-bold text-indigo-900">አስተያየት፣ ምላሽ እና ውጤት</h3>
+          <form id="commentForm" class="flex gap-2">
+            <input id="commentInput" type="text" required placeholder="አስተያየት ወይም ጥያቄ ይጻፉ..." class="flex-1 px-3 py-2 border rounded-lg" />
+            <button class="bg-indigo-700 text-white px-4 py-2 rounded-lg">ላክ</button>
+          </form>
+          <div id="commentsList" class="space-y-3"></div>
+          <div id="submissionsList" class="space-y-2 pt-4 border-t"></div>
+        </div>
+
+        <!-- Private Notes (Owner Only) -->
+        <div id="tab-notes" class="tab-panel hidden bg-white rounded-xl shadow p-6 space-y-4">
+          <h3 class="text-xl font-bold text-indigo-900">የግል ማስታወሻ (ማንም አያየውም)</h3>
+          <form id="noteForm" class="space-y-3">
+            <textarea id="noteContent" rows="4" required placeholder="የግል መረጃዎን እዚህ ያስቀምጡ..." class="w-full px-3 py-2 border rounded-lg"></textarea>
+            <button class="bg-emerald-700 text-white px-5 py-2 rounded-lg">አስቀምጥ</button>
+          </form>
+          <div id="notesList" class="space-y-2"></div>
+        </div>
+
+        <!-- Admin Students Info -->
+        <div id="tab-students" class="tab-panel hidden bg-white rounded-xl shadow p-6 space-y-3">
+          <h3 class="text-xl font-bold text-indigo-900">የተማሪ አካውንት እና ፓስወርድ አስተዳደር</h3>
+          <p class="text-sm text-slate-600">
+            በነፃው (Client-only) ቅንብር፣ ማናጀሩ በ <b>Firebase Authentication → Users</b> አዲስ ተማሪ ይፈጥራል፣ ፓስወርድ ይቀይራል (Reset password)፣ እና በ Firestore <b>users/{uid}</b> ውስጥ <code>role: "student"</code> ያስቀምጣል።
+          </p>
+        </div>
+      </main>
+    </div>
+  </section>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+    import {
+      getFirestore, collection, addDoc, getDoc, getDocs, doc, query, where, orderBy, updateDoc, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+    // በ Firebase Console -> Project settings -> General -> Your apps ያገኘኸውን config እዚህ ለጥፍ
+    const firebaseConfig = {
+  apiKey: "AIzaSyAcZe94wtciuOhDoMEW9NW6QERxapcgBNw",
+  authDomain: "gospel-warriors-bible-study.firebaseapp.com",
+  projectId: "gospel-warriors-bible-study",
+  storageBucket: "gospel-warriors-bible-study.firebasestorage.app",
+  messagingSenderId: "709903766112",
+  appId: "1:709903766112:web:696f21888509116e0b2905",
+  measurementId: "G-N3MMCWS37M"
+};
+
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let currentUser = null;
+    let currentRole = "student";
+
+    const loginSection = document.getElementById("loginSection");
+    const appSection = document.getElementById("appSection");
+    const loginForm = document.getElementById("loginForm");
+    const loginError = document.getElementById("loginError");
+    const navMenu = document.getElementById("navMenu");
+
+    function showTab(tabName) {
+      document.querySelectorAll(".tab-panel").forEach(el => el.classList.add("hidden"));
+      document.getElementById(`tab-${tabName}`).classList.remove("hidden");
+    }
+
+    function buildMenu(role) {
+      const items = [
+        { id: "lessons", label: "ትምህርቶች" },
+        { id: "exams", label: "ፈተናዎች" },
+        { id: "comments", label: "አስተያየትና ውጤት" },
+        { id: "notes", label: "የግል ማስታወሻ" }
+      ];
+      if (role === "admin") items.push({ id: "students", label: "ተማሪ/ፓስወርድ (Admin)" });
+
+      navMenu.innerHTML = items.map(item =>
+        `<button data-tab="${item.id}" class="nav-btn w-full text-left px-4 py-2.5 rounded-lg hover:bg-indigo-50 font-semibold text-slate-700">${item.label}</button>`
+      ).join("");
+
+      navMenu.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.addEventListener("click", () => showTab(btn.dataset.tab));
+      });
+    }
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      loginError.classList.add("hidden");
+      try {
+        await signInWithEmailAndPassword(auth, loginEmail.value.trim(), loginPassword.value);
+      } catch (err) {
+        loginError.textContent = "መግባት አልተቻለም፡ ኢሜይል ወይም ፓስወርድ ትክክል አይደለም።";
+        loginError.classList.remove("hidden");
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => signOut(auth));
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        currentUser = null;
+        loginSection.classList.remove("hidden");
+        appSection.classList.add("hidden");
+        return;
+      }
+      currentUser = user;
+      const snap = await getDoc(doc(db, "users", user.uid));
+      currentRole = snap.exists() ? (snap.data().role || "student") : "student";
+
+      document.getElementById("userBadge").textContent = `${user.email} • ${currentRole === "admin" ? "ማናጀር (Admin)" : "ተማሪ"}`;
+      document.getElementById("lessonForm").classList.toggle("hidden", currentRole !== "admin");
+      document.getElementById("examForm").classList.toggle("hidden", currentRole !== "admin");
+
+      buildMenu(currentRole);
+      loginSection.classList.add("hidden");
+      appSection.classList.remove("hidden");
+      showTab("lessons");
+      await loadAll();
+    });
+
+    async function loadAll() {
+      await Promise.all([loadLessons(), loadExams(), loadComments(), loadSubmissions(), loadNotes()]);
+    }
+
+    // Lessons
+    document.getElementById("lessonForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await addDoc(collection(db, "lessons"), {
+        title: lessonTitle.value.trim(),
+        type: lessonType.value,
+        content: lessonContent.value.trim(),
+        createdAt: serverTimestamp()
+      });
+      e.target.reset();
+      await loadLessons();
+    });
+
+    async function loadLessons() {
+      const snap = await getDocs(query(collection(db, "lessons"), orderBy("createdAt", "desc")));
+      lessonsList.innerHTML = snap.docs.map(d => {
+        const l = d.data();
+        let media = `<p class="text-sm text-slate-700 whitespace-pre-line">${l.content}</p>`;
+        if (l.type === "audio") media = `<audio controls class="w-full mt-2" src="${l.content}"></audio>`;
+        if (l.type === "video") media = `<a href="${l.content}" target="_blank" class="text-indigo-700 underline text-sm">ቪዲዮውን ይክፈቱ</a>`;
+        return `<div class="border rounded-lg p-4"><div class="font-bold">${l.title} <span class="text-xs text-slate-500">(${l.type})</span></div>${media}</div>`;
+      }).join("") || "<p class='text-sm text-slate-500'>ገና ትምህርት አልተጫነም።</p>";
+    }
+
+    // Exams
+    document.getElementById("examForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const options = examOptions.value.split(",").map(s => s.trim()).filter(Boolean);
+      await addDoc(collection(db, "exams"), {
+        question: examQuestion.value.trim(),
+        questionType: examType.value,
+        options,
+        correctAnswer: examAnswer.value.trim(),
+        createdAt: serverTimestamp()
+      });
+      e.target.reset();
+      await loadExams();
+    });
+
+    async function loadExams() {
+      const snap = await getDocs(collection(db, "exams"));
+      examsList.innerHTML = snap.docs.map(d => {
+        const ex = d.data();
+        const inputHtml = ex.questionType === "multiple_choice"
+          ? ex.options.map(opt => `<label class="block text-sm"><input type="radio" name="ex_${d.id}" value="${opt}" class="mr-2">${opt}</label>`).join("")
+          : `<input type="text" id="ans_${d.id}" placeholder="አጭር መልስ..." class="w-full px-3 py-2 border rounded-lg text-sm" />`;
+        return `
+          <div class="border rounded-lg p-4 space-y-2">
+            <p class="font-semibold">${ex.question}</p>
+            <div class="space-y-1">${inputHtml}</div>
+            <button onclick="window.submitExam('${d.id}', '${ex.questionType}', '${(ex.correctAnswer || "").replace(/'/g, "\\'")}')"
+              class="bg-emerald-700 text-white text-sm px-4 py-1.5 rounded-lg">መልስ አስገባ</button>
+          </div>`;
+      }).join("") || "<p class='text-sm text-slate-500'>ፈተና የለም።</p>";
+    }
+
+   // Helper: prevent XSS when rendering Firestore strings
+    function escapeHtml(str = "") {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    // Submissions & Grading (Admin can grade short_answer & override any score)
+    async function loadSubmissions() {
+      const examsSnap = await getDocs(collection(db, "exams"));
+      const examMap = {};
+      examsSnap.forEach(d => {
+        examMap[d.id] = d.data();
+      });
+
+      const q = currentRole === "admin"
+        ? query(collection(db, "submissions"), orderBy("createdAt", "desc"))
+        : query(collection(db, "submissions"), where("studentId", "==", currentUser.uid));
+
+      let snap;
+      try {
+        snap = await getDocs(q);
+      } catch (e) {
+        // Fallback if composite/orderBy index is not yet created for student query
+        snap = currentRole === "admin"
+          ? await getDocs(collection(db, "submissions"))
+          : await getDocs(query(collection(db, "submissions"), where("studentId", "==", currentUser.uid)));
+      }
+
+      const header = "<h4 class='font-bold text-sm text-indigo-900'>የፈተና ውጤቶችና እርማት</h4>";
+      if (snap.empty) {
+        submissionsList.innerHTML = header + "<p class='text-xs text-slate-500'>ገና የተላከ ፈተና የለም።</p>";
+        return;
+      }
+
+      const cards = snap.docs.map(d => {
+        const s = d.data();
+        const exam = examMap[s.examId] || {};
+        const questionText = exam.question ? escapeHtml(exam.question) : `ፈተና (${escapeHtml(s.examId || "-")})`;
+        const qTypeBadge = exam.questionType === "short_answer"
+          ? "<span class='text-xs bg-amber-100 text-amber-800 px-2 py-0.5 rounded'>አጭር መልስ</span>"
+          : "<span class='text-xs bg-slate-100 text-slate-700 px-2 py-0.5 rounded'>ምርጫ</span>";
+
+        const scoreDisplay = (s.score === null || s.score === undefined || s.score === "")
+          ? "<span class='text-amber-700 font-semibold'>በመጠባበቅ ላይ</span>"
+          : `<span class='text-emerald-700 font-bold'>${escapeHtml(s.score)}</span>`;
+
+        const studentView = `
+          <div class="border rounded-lg p-3 bg-slate-50 space-y-1 text-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-semibold text-indigo-900">${questionText}</span>
+              ${qTypeBadge}
+            </div>
+            <p><span class="text-slate-500">መልስዎ፡</span> ${escapeHtml(s.studentAnswer)}</p>
+            <p><span class="text-slate-500">ውጤት፡</span> ${scoreDisplay}</p>
+            <p><span class="text-slate-500">የማናጀሩ አስተያየት፡</span> ${s.adminFeedback ? escapeHtml(s.adminFeedback) : "-"}</p>
+          </div>
+        `;
+
+        if (currentRole !== "admin") return studentView;
+
+        const scoreVal = (s.score === null || s.score === undefined) ? "" : s.score;
+        return `
+          <div class="border rounded-lg p-4 bg-white space-y-3 text-sm shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="font-bold text-slate-800">${escapeHtml(s.studentEmail || s.studentId)}</span>
+                <span class="text-xs text-slate-500 ml-2">• ${questionText}</span>
+              </div>
+              ${qTypeBadge}
+            </div>
+            <div class="bg-slate-50 border rounded p-2.5">
+              <span class="text-xs text-slate-500 block mb-0.5">የተማሪው መልስ፡</span>
+              <p class="text-slate-800 whitespace-pre-line">${escapeHtml(s.studentAnswer)}</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 items-center">
+              <label class="text-xs font-semibold text-slate-600 sm:col-span-1">ነጥብ (Score)</label>
+              <input id="score_${d.id}" type="number" step="0.5" min="0" value="${escapeHtml(scoreVal)}"
+                placeholder="ለምሳሌ 5" class="sm:col-span-1 px-2.5 py-1.5 border rounded-lg text-sm" />
+              <input id="feedback_${d.id}" type="text" value="${escapeHtml(s.adminFeedback || "")}"
+                placeholder="የማናጀሩ አስተያየት..." class="sm:col-span-2 px-2.5 py-1.5 border rounded-lg text-sm" />
+            </div>
+            <div class="flex items-center justify-between">
+              <span id="gradeStatus_${d.id}" class="text-xs text-slate-500">የአሁን ውጤት፡ ${scoreDisplay}</span>
+              <button onclick="window.gradeSubmission('${d.id}')"
+                class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-4 py-1.5 rounded-lg">
+                ውጤት አስቀምጥ
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      submissionsList.innerHTML = header + cards;
+    }
+
+    window.gradeSubmission = async (submissionId) => {
+      const scoreInput = document.getElementById(`score_${submissionId}`);
+      const feedbackInput = document.getElementById(`feedback_${submissionId}`);
+      const statusEl = document.getElementById(`gradeStatus_${submissionId}`);
+
+      const rawScore = scoreInput.value.trim();
+      const score = rawScore === "" ? null : Number(rawScore);
+      if (rawScore !== "" && Number.isNaN(score)) {
+        alert("እባክዎ ትክክለኛ ቁጥር (ነጥብ) ያስገቡ።");
+        return;
+      }
+
+      const adminFeedback = feedbackInput.value.trim();
+
+      try {
+        if (statusEl) statusEl.textContent = "በማስቀመጥ ላይ...";
+        await updateDoc(doc(db, "submissions", submissionId), {
+          score,
+          adminFeedback,
+          gradedBy: currentUser.uid,
+          gradedAt: serverTimestamp()
+        });
+        await loadSubmissions();
+        alert("ውጤቱና አስተያየቱ ተቀምጧል።");
+      } catch (err) {
+        console.error(err);
+        alert("ማስቀመጥ አልተቻለም። የ Firestore Rules ያረጋግጡ።");
+      }
+    };
+
+    // Comments
+    document.getElementById("commentForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await addDoc(collection(db, "comments"), {
+        studentId: currentUser.uid,
+        studentEmail: currentUser.email,
+        message: commentInput.value.trim(),
+        adminReply: "",
+        createdAt: serverTimestamp()
+      });
+      e.target.reset();
+      await loadComments();
+    });
+
+    async function loadComments() {
+      const q = currentRole === "admin"
+        ? collection(db, "comments")
+        : query(collection(db, "comments"), where("studentId", "==", currentUser.uid));
+      const snap = await getDocs(q);
+      commentsList.innerHTML = snap.docs.map(d => {
+        const c = d.data();
+        const replyBox = currentRole === "admin"
+          ? `<div class="mt-2 flex gap-2"><input id="rep_${d.id}" value="${c.adminReply || ""}" placeholder="ምላሽ..." class="flex-1 px-2 py-1 border rounded text-sm" /><button onclick="window.replyComment('${d.id}')" class="bg-indigo-700 text-white text-xs px-3 py-1 rounded">መልስ</button></div>`
+          : (c.adminReply ? `<p class="text-xs text-emerald-700 mt-1">የማናጀሩ ምላሽ፡ ${c.adminReply}</p>` : "");
+        return `<div class="border rounded-lg p-3"><p class="text-sm font-semibold">${c.studentEmail}</p><p class="text-sm">${c.message}</p>${replyBox}</div>`;
+      }).join("");
+    }
+
+    window.replyComment = async (id) => {
+      const val = document.getElementById(`rep_${id}`).value.trim();
+      await updateDoc(doc(db, "comments", id), { adminReply: val });
+      await loadComments();
+    };
+
+    // Submissions
+    async function loadSubmissions() {
+      const q = currentRole === "admin"
+        ? collection(db, "submissions")
+        : query(collection(db, "submissions"), where("studentId", "==", currentUser.uid));
+      const snap = await getDocs(q);
+      submissionsList.innerHTML = "<h4 class='font-bold text-sm'>የፈተና ውጤቶች</h4>" + snap.docs.map(d => {
+        const s = d.data();
+        return `<div class="text-sm border rounded p-2"><b>${s.studentEmail}</b> — መልስ፡ ${s.studentAnswer} | ውጤት፡ ${s.score ?? "በመጠባበቅ ላይ"} | ምላሽ፡ ${s.adminFeedback || "-"}</div>`;
+      }).join("");
+    }
+
+    // Private Notes
+    document.getElementById("noteForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await addDoc(collection(db, "private_notes"), {
+        ownerId: currentUser.uid,
+        content: noteContent.value.trim(),
+        createdAt: serverTimestamp()
+      });
+      e.target.reset();
+      await loadNotes();
+    });
+
+    async function loadNotes() {
+      const snap = await getDocs(query(collection(db, "private_notes"), where("ownerId", "==", currentUser.uid)));
+      notesList.innerHTML = snap.docs.map(d =>
+        `<div class="border rounded-lg p-3 text-sm bg-amber-50/50">${d.data().content}</div>`
+      ).join("") || "<p class='text-xs text-slate-500'>የግል ማስታወሻ የለም።</p>";
+    }
+  </script>
+</body>
+</html>
