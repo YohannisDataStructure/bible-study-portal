@@ -22,16 +22,16 @@
       <form id="loginForm" class="space-y-4">
         <div>
           <label class="block text-sm font-semibold mb-1">ኢሜይል / መለያ</label>
-          <input id="loginEmail" type="email" required placeholder="admin@gospelwarriors.local"
+          <input id="loginEmail" type="email" required autocomplete="username" placeholder="name@example.com"
             class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
         <div>
           <label class="block text-sm font-semibold mb-1">ፓስወርድ</label>
-          <input id="loginPassword" type="password" required placeholder="••••••••"
+          <input id="loginPassword" type="password" required autocomplete="current-password" placeholder="••••••••"
             class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
-        <button type="submit"
-          class="w-full bg-indigo-700 hover:bg-indigo-800 text-white font-semibold py-2.5 rounded-lg transition">
+        <button id="loginBtn" type="submit"
+          class="w-full bg-indigo-700 hover:bg-indigo-800 disabled:opacity-60 text-white font-semibold py-2.5 rounded-lg transition">
           ግባ (Login)
         </button>
       </form>
@@ -60,6 +60,8 @@
 
       <!-- Main Content -->
       <main class="md:col-span-3 space-y-6">
+        <div id="globalNotice" class="hidden rounded-lg px-4 py-3 text-sm font-medium border"></div>
+
         <!-- Lessons -->
         <div id="tab-lessons" class="tab-panel bg-white rounded-xl shadow p-6 space-y-4">
           <h3 class="text-xl font-bold text-indigo-900">ትምህርቶች (ጽሁፍ፣ ድምጽ፣ ቪዲዮ)</h3>
@@ -93,14 +95,14 @@
         </div>
 
         <!-- Comments & Results -->
-        <div id="tab-comments" class="tab-panel hidden bg-white rounded-xl shadow p-6 space-y-4">
+        <div id="tab-comments" class="tab-panel hidden bg-white rounded-xl shadow p-6 space-y-5">
           <h3 class="text-xl font-bold text-indigo-900">አስተያየት፣ ምላሽ እና ውጤት</h3>
           <form id="commentForm" class="flex gap-2">
             <input id="commentInput" type="text" required placeholder="አስተያየት ወይም ጥያቄ ይጻፉ..." class="flex-1 px-3 py-2 border rounded-lg" />
             <button class="bg-indigo-700 text-white px-4 py-2 rounded-lg">ላክ</button>
           </form>
           <div id="commentsList" class="space-y-3"></div>
-          <div id="submissionsList" class="space-y-2 pt-4 border-t"></div>
+          <div id="submissionsList" class="space-y-3 pt-4 border-t"></div>
         </div>
 
         <!-- Private Notes (Owner Only) -->
@@ -131,17 +133,15 @@
       getFirestore, collection, addDoc, getDoc, getDocs, doc, query, where, orderBy, updateDoc, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
-    // በ Firebase Console -> Project settings -> General -> Your apps ያገኘኸውን config እዚህ ለጥፍ
     const firebaseConfig = {
-  apiKey: "AIzaSyAcZe94wtciuOhDoMEW9NW6QERxapcgBNw",
-  authDomain: "gospel-warriors-bible-study.firebaseapp.com",
-  projectId: "gospel-warriors-bible-study",
-  storageBucket: "gospel-warriors-bible-study.firebasestorage.app",
-  messagingSenderId: "709903766112",
-  appId: "1:709903766112:web:696f21888509116e0b2905",
-  measurementId: "G-N3MMCWS37M"
-};
-
+      apiKey: "AIzaSyAcZe94wtciuOhDoMEW9NW6QERxapcgBNw",
+      authDomain: "gospel-warriors-bible-study.firebaseapp.com",
+      projectId: "gospel-warriors-bible-study",
+      storageBucket: "gospel-warriors-bible-study.firebasestorage.app",
+      messagingSenderId: "709903766112",
+      appId: "1:709903766112:web:696f21888509116e0b2905",
+      measurementId: "G-N3MMCWS37M"
+    };
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -149,12 +149,34 @@
 
     let currentUser = null;
     let currentRole = "student";
+    const examsCache = new Map();
 
     const loginSection = document.getElementById("loginSection");
     const appSection = document.getElementById("appSection");
     const loginForm = document.getElementById("loginForm");
+    const loginBtn = document.getElementById("loginBtn");
     const loginError = document.getElementById("loginError");
     const navMenu = document.getElementById("navMenu");
+    const globalNotice = document.getElementById("globalNotice");
+
+    function notify(msg, type = "info") {
+      globalNotice.className = "rounded-lg px-4 py-3 text-sm font-medium border " + (
+        type === "error"
+          ? "bg-rose-50 text-rose-800 border-rose-200"
+          : "bg-emerald-50 text-emerald-800 border-emerald-200"
+      );
+      globalNotice.textContent = msg;
+      globalNotice.classList.remove("hidden");
+    }
+
+    function escapeHtml(str = "") {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
 
     function showTab(tabName) {
       document.querySelectorAll(".tab-panel").forEach(el => el.classList.add("hidden"));
@@ -182,11 +204,28 @@
     loginForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       loginError.classList.add("hidden");
+      loginBtn.disabled = true;
+      loginBtn.textContent = "በመግባት ላይ...";
+
       try {
-        await signInWithEmailAndPassword(auth, loginEmail.value.trim(), loginPassword.value);
+        const email = document.getElementById("loginEmail").value.trim();
+        const password = document.getElementById("loginPassword").value;
+        await signInWithEmailAndPassword(auth, email, password);
       } catch (err) {
-        loginError.textContent = "መግባት አልተቻለም፡ ኢሜይል ወይም ፓስወርድ ትክክል አይደለም።";
+        console.error("Login error:", err);
+        let msg = "መግባት አልተቻለም፡ ኢሜይል ወይም ፓስወርድ ትክክል አይደለም።";
+        if (err.code === "auth/unauthorized-domain") {
+          msg = "ይህ ዶሜይን በ Firebase Authorized domains ውስጥ አልተፈቀደም።";
+        } else if (err.code === "auth/network-request-failed") {
+          msg = "የኢንተርኔት ግንኙነት ችግር አለ። እባክዎ እንደገና ይሞክሩ።";
+        } else if (err.code === "auth/too-many-requests") {
+          msg = "ብዙ ሙከራዎች ስለተደረጉ ለጥቂት ደቂቃዎች ይጠብቁ።";
+        }
+        loginError.textContent = msg;
         loginError.classList.remove("hidden");
+      } finally {
+        loginBtn.disabled = false;
+        loginBtn.textContent = "ግባ (Login)";
       }
     });
 
@@ -199,9 +238,15 @@
         appSection.classList.add("hidden");
         return;
       }
+
       currentUser = user;
-      const snap = await getDoc(doc(db, "users", user.uid));
-      currentRole = snap.exists() ? (snap.data().role || "student") : "student";
+      try {
+        const snap = await getDoc(doc(db, "users", user.uid));
+        currentRole = snap.exists() ? (snap.data().role || "student") : "student";
+      } catch (err) {
+        console.error("Role read error:", err);
+        currentRole = "student";
+      }
 
       document.getElementById("userBadge").textContent = `${user.email} • ${currentRole === "admin" ? "ማናጀር (Admin)" : "ተማሪ"}`;
       document.getElementById("lessonForm").classList.toggle("hidden", currentRole !== "admin");
@@ -222,85 +267,152 @@
     document.getElementById("lessonForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       await addDoc(collection(db, "lessons"), {
-        title: lessonTitle.value.trim(),
-        type: lessonType.value,
-        content: lessonContent.value.trim(),
+        title: document.getElementById("lessonTitle").value.trim(),
+        type: document.getElementById("lessonType").value,
+        content: document.getElementById("lessonContent").value.trim(),
         createdAt: serverTimestamp()
       });
       e.target.reset();
+      notify("ትምህርቱ ተጭኗል።");
       await loadLessons();
     });
 
     async function loadLessons() {
-      const snap = await getDocs(query(collection(db, "lessons"), orderBy("createdAt", "desc")));
+      const lessonsList = document.getElementById("lessonsList");
+      let snap;
+      try {
+        snap = await getDocs(query(collection(db, "lessons"), orderBy("createdAt", "desc")));
+      } catch (_) {
+        snap = await getDocs(collection(db, "lessons"));
+      }
       lessonsList.innerHTML = snap.docs.map(d => {
         const l = d.data();
-        let media = `<p class="text-sm text-slate-700 whitespace-pre-line">${l.content}</p>`;
-        if (l.type === "audio") media = `<audio controls class="w-full mt-2" src="${l.content}"></audio>`;
-        if (l.type === "video") media = `<a href="${l.content}" target="_blank" class="text-indigo-700 underline text-sm">ቪዲዮውን ይክፈቱ</a>`;
-        return `<div class="border rounded-lg p-4"><div class="font-bold">${l.title} <span class="text-xs text-slate-500">(${l.type})</span></div>${media}</div>`;
+        let media = `<p class="text-sm text-slate-700 whitespace-pre-line">${escapeHtml(l.content)}</p>`;
+        if (l.type === "audio") media = `<audio controls class="w-full mt-2" src="${escapeHtml(l.content)}"></audio>`;
+        if (l.type === "video") media = `<a href="${escapeHtml(l.content)}" target="_blank" rel="noopener" class="text-indigo-700 underline text-sm">ቪዲዮውን ይክፈቱ</a>`;
+        return `<div class="border rounded-lg p-4"><div class="font-bold">${escapeHtml(l.title)} <span class="text-xs text-slate-500">(${escapeHtml(l.type)})</span></div>${media}</div>`;
       }).join("") || "<p class='text-sm text-slate-500'>ገና ትምህርት አልተጫነም።</p>";
     }
 
     // Exams
     document.getElementById("examForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const options = examOptions.value.split(",").map(s => s.trim()).filter(Boolean);
+      const options = document.getElementById("examOptions").value.split(",").map(s => s.trim()).filter(Boolean);
       await addDoc(collection(db, "exams"), {
-        question: examQuestion.value.trim(),
-        questionType: examType.value,
+        question: document.getElementById("examQuestion").value.trim(),
+        questionType: document.getElementById("examType").value,
         options,
-        correctAnswer: examAnswer.value.trim(),
+        correctAnswer: document.getElementById("examAnswer").value.trim(),
         createdAt: serverTimestamp()
       });
       e.target.reset();
+      notify("ፈተናው ተጨምሯል።");
       await loadExams();
     });
 
     async function loadExams() {
+      const examsList = document.getElementById("examsList");
       const snap = await getDocs(collection(db, "exams"));
+      examsCache.clear();
+      snap.forEach(d => examsCache.set(d.id, d.data()));
+
       examsList.innerHTML = snap.docs.map(d => {
         const ex = d.data();
         const inputHtml = ex.questionType === "multiple_choice"
-          ? ex.options.map(opt => `<label class="block text-sm"><input type="radio" name="ex_${d.id}" value="${opt}" class="mr-2">${opt}</label>`).join("")
+          ? (ex.options || []).map(opt => `<label class="block text-sm"><input type="radio" name="ex_${d.id}" value="${escapeHtml(opt)}" class="mr-2">${escapeHtml(opt)}</label>`).join("")
           : `<input type="text" id="ans_${d.id}" placeholder="አጭር መልስ..." class="w-full px-3 py-2 border rounded-lg text-sm" />`;
         return `
           <div class="border rounded-lg p-4 space-y-2">
-            <p class="font-semibold">${ex.question}</p>
+            <p class="font-semibold">${escapeHtml(ex.question)}</p>
             <div class="space-y-1">${inputHtml}</div>
-            <button onclick="window.submitExam('${d.id}', '${ex.questionType}', '${(ex.correctAnswer || "").replace(/'/g, "\\'")}')"
+            <button onclick="window.submitExam('${d.id}')"
               class="bg-emerald-700 text-white text-sm px-4 py-1.5 rounded-lg">መልስ አስገባ</button>
           </div>`;
       }).join("") || "<p class='text-sm text-slate-500'>ፈተና የለም።</p>";
     }
 
-   // Helper: prevent XSS when rendering Firestore strings
-    function escapeHtml(str = "") {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
+    window.submitExam = async (examId) => {
+      const ex = examsCache.get(examId);
+      if (!ex) return notify("ፈተናው አልተገኘም።", "error");
+
+      let answer = "";
+      if (ex.questionType === "multiple_choice") {
+        const checked = document.querySelector(`input[name="ex_${examId}"]:checked`);
+        answer = checked ? checked.value : "";
+      } else {
+        answer = document.getElementById(`ans_${examId}`).value.trim();
+      }
+      if (!answer) return notify("መልስ ይምረጡ ወይም ያስገቡ።", "error");
+
+      const score = ex.questionType === "multiple_choice"
+        ? (answer === (ex.correctAnswer || "") ? 1 : 0)
+        : null;
+
+      await addDoc(collection(db, "submissions"), {
+        examId,
+        studentId: currentUser.uid,
+        studentEmail: currentUser.email,
+        studentAnswer: answer,
+        score,
+        adminFeedback: "",
+        createdAt: serverTimestamp()
+      });
+      notify("መልስዎ ተልኳል።");
+      await loadSubmissions();
+    };
+
+    // Comments
+    document.getElementById("commentForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await addDoc(collection(db, "comments"), {
+        studentId: currentUser.uid,
+        studentEmail: currentUser.email,
+        message: document.getElementById("commentInput").value.trim(),
+        adminReply: "",
+        createdAt: serverTimestamp()
+      });
+      e.target.reset();
+      notify("አስተያየቱ ተልኳል።");
+      await loadComments();
+    });
+
+    async function loadComments() {
+      const commentsList = document.getElementById("commentsList");
+      const q = currentRole === "admin"
+        ? collection(db, "comments")
+        : query(collection(db, "comments"), where("studentId", "==", currentUser.uid));
+      const snap = await getDocs(q);
+      commentsList.innerHTML = snap.docs.map(d => {
+        const c = d.data();
+        const replyBox = currentRole === "admin"
+          ? `<div class="mt-2 flex gap-2"><input id="rep_${d.id}" value="${escapeHtml(c.adminReply || "")}" placeholder="ምላሽ..." class="flex-1 px-2 py-1 border rounded text-sm" /><button onclick="window.replyComment('${d.id}')" class="bg-indigo-700 text-white text-xs px-3 py-1 rounded">መልስ</button></div>`
+          : (c.adminReply ? `<p class="text-xs text-emerald-700 mt-1">የማናጀሩ ምላሽ፡ ${escapeHtml(c.adminReply)}</p>` : "");
+        return `<div class="border rounded-lg p-3"><p class="text-sm font-semibold">${escapeHtml(c.studentEmail)}</p><p class="text-sm">${escapeHtml(c.message)}</p>${replyBox}</div>`;
+      }).join("") || "<p class='text-xs text-slate-500'>አስተያየት የለም።</p>";
     }
 
-    // Submissions & Grading (Admin can grade short_answer & override any score)
+    window.replyComment = async (id) => {
+      try {
+        const val = document.getElementById(`rep_${id}`).value.trim();
+        await updateDoc(doc(db, "comments", id), { adminReply: val });
+        notify("ምላሹ ተቀምጧል።");
+        await loadComments();
+      } catch (err) {
+        console.error(err);
+        notify("ምላሽ ማስቀመጥ አልተቻለም። የ Firestore Rules ያረጋግጡ።", "error");
+      }
+    };
+
+    // Submissions & Grading (single authoritative implementation)
     async function loadSubmissions() {
-      const examsSnap = await getDocs(collection(db, "exams"));
-      const examMap = {};
-      examsSnap.forEach(d => {
-        examMap[d.id] = d.data();
-      });
-
-      const q = currentRole === "admin"
-        ? query(collection(db, "submissions"), orderBy("createdAt", "desc"))
-        : query(collection(db, "submissions"), where("studentId", "==", currentUser.uid));
-
+      const submissionsList = document.getElementById("submissionsList");
       let snap;
       try {
+        const q = currentRole === "admin"
+          ? query(collection(db, "submissions"), orderBy("createdAt", "desc"))
+          : query(collection(db, "submissions"), where("studentId", "==", currentUser.uid));
         snap = await getDocs(q);
-      } catch (e) {
-        // Fallback if composite/orderBy index is not yet created for student query
+      } catch (_) {
         snap = currentRole === "admin"
           ? await getDocs(collection(db, "submissions"))
           : await getDocs(query(collection(db, "submissions"), where("studentId", "==", currentUser.uid)));
@@ -314,7 +426,7 @@
 
       const cards = snap.docs.map(d => {
         const s = d.data();
-        const exam = examMap[s.examId] || {};
+        const exam = examsCache.get(s.examId) || {};
         const questionText = exam.question ? escapeHtml(exam.question) : `ፈተና (${escapeHtml(s.examId || "-")})`;
         const qTypeBadge = exam.questionType === "short_answer"
           ? "<span class='text-xs bg-amber-100 text-amber-800 px-2 py-0.5 rounded'>አጭር መልስ</span>"
@@ -324,19 +436,18 @@
           ? "<span class='text-amber-700 font-semibold'>በመጠባበቅ ላይ</span>"
           : `<span class='text-emerald-700 font-bold'>${escapeHtml(s.score)}</span>`;
 
-        const studentView = `
-          <div class="border rounded-lg p-3 bg-slate-50 space-y-1 text-sm">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="font-semibold text-indigo-900">${questionText}</span>
-              ${qTypeBadge}
-            </div>
-            <p><span class="text-slate-500">መልስዎ፡</span> ${escapeHtml(s.studentAnswer)}</p>
-            <p><span class="text-slate-500">ውጤት፡</span> ${scoreDisplay}</p>
-            <p><span class="text-slate-500">የማናጀሩ አስተያየት፡</span> ${s.adminFeedback ? escapeHtml(s.adminFeedback) : "-"}</p>
-          </div>
-        `;
-
-        if (currentRole !== "admin") return studentView;
+        if (currentRole !== "admin") {
+          return `
+            <div class="border rounded-lg p-3 bg-slate-50 space-y-1 text-sm">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-semibold text-indigo-900">${questionText}</span>
+                ${qTypeBadge}
+              </div>
+              <p><span class="text-slate-500">መልስዎ፡</span> ${escapeHtml(s.studentAnswer)}</p>
+              <p><span class="text-slate-500">ውጤት፡</span> ${scoreDisplay}</p>
+              <p><span class="text-slate-500">የማናጀሩ አስተያየት፡</span> ${s.adminFeedback ? escapeHtml(s.adminFeedback) : "-"}</p>
+            </div>`;
+        }
 
         const scoreVal = (s.score === null || s.score === undefined) ? "" : s.score;
         return `
@@ -353,9 +464,9 @@
               <p class="text-slate-800 whitespace-pre-line">${escapeHtml(s.studentAnswer)}</p>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 items-center">
-              <label class="text-xs font-semibold text-slate-600 sm:col-span-1">ነጥብ (Score)</label>
+              <label class="text-xs font-semibold text-slate-600">ነጥብ (Score)</label>
               <input id="score_${d.id}" type="number" step="0.5" min="0" value="${escapeHtml(scoreVal)}"
-                placeholder="ለምሳሌ 5" class="sm:col-span-1 px-2.5 py-1.5 border rounded-lg text-sm" />
+                placeholder="ለምሳሌ 5" class="px-2.5 py-1.5 border rounded-lg text-sm" />
               <input id="feedback_${d.id}" type="text" value="${escapeHtml(s.adminFeedback || "")}"
                 placeholder="የማናጀሩ አስተያየት..." class="sm:col-span-2 px-2.5 py-1.5 border rounded-lg text-sm" />
             </div>
@@ -366,8 +477,7 @@
                 ውጤት አስቀምጥ
               </button>
             </div>
-          </div>
-        `;
+          </div>`;
       }).join("");
 
       submissionsList.innerHTML = header + cards;
@@ -381,12 +491,10 @@
       const rawScore = scoreInput.value.trim();
       const score = rawScore === "" ? null : Number(rawScore);
       if (rawScore !== "" && Number.isNaN(score)) {
-        alert("እባክዎ ትክክለኛ ቁጥር (ነጥብ) ያስገቡ።");
-        return;
+        return notify("እባክዎ ትክክለኛ ቁጥር (ነጥብ) ያስገቡ።", "error");
       }
 
       const adminFeedback = feedbackInput.value.trim();
-
       try {
         if (statusEl) statusEl.textContent = "በማስቀመጥ ላይ...";
         await updateDoc(doc(db, "submissions", submissionId), {
@@ -395,76 +503,32 @@
           gradedBy: currentUser.uid,
           gradedAt: serverTimestamp()
         });
+        notify("ውጤቱና አስተያየቱ ተቀምጧል።");
         await loadSubmissions();
-        alert("ውጤቱና አስተያየቱ ተቀምጧል።");
       } catch (err) {
         console.error(err);
-        alert("ማስቀመጥ አልተቻለም። የ Firestore Rules ያረጋግጡ።");
+        notify("ውጤት ማስቀመጥ አልተቻለም። የ Firestore Rules ያረጋግጡ።", "error");
       }
     };
-
-    // Comments
-    document.getElementById("commentForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      await addDoc(collection(db, "comments"), {
-        studentId: currentUser.uid,
-        studentEmail: currentUser.email,
-        message: commentInput.value.trim(),
-        adminReply: "",
-        createdAt: serverTimestamp()
-      });
-      e.target.reset();
-      await loadComments();
-    });
-
-    async function loadComments() {
-      const q = currentRole === "admin"
-        ? collection(db, "comments")
-        : query(collection(db, "comments"), where("studentId", "==", currentUser.uid));
-      const snap = await getDocs(q);
-      commentsList.innerHTML = snap.docs.map(d => {
-        const c = d.data();
-        const replyBox = currentRole === "admin"
-          ? `<div class="mt-2 flex gap-2"><input id="rep_${d.id}" value="${c.adminReply || ""}" placeholder="ምላሽ..." class="flex-1 px-2 py-1 border rounded text-sm" /><button onclick="window.replyComment('${d.id}')" class="bg-indigo-700 text-white text-xs px-3 py-1 rounded">መልስ</button></div>`
-          : (c.adminReply ? `<p class="text-xs text-emerald-700 mt-1">የማናጀሩ ምላሽ፡ ${c.adminReply}</p>` : "");
-        return `<div class="border rounded-lg p-3"><p class="text-sm font-semibold">${c.studentEmail}</p><p class="text-sm">${c.message}</p>${replyBox}</div>`;
-      }).join("");
-    }
-
-    window.replyComment = async (id) => {
-      const val = document.getElementById(`rep_${id}`).value.trim();
-      await updateDoc(doc(db, "comments", id), { adminReply: val });
-      await loadComments();
-    };
-
-    // Submissions
-    async function loadSubmissions() {
-      const q = currentRole === "admin"
-        ? collection(db, "submissions")
-        : query(collection(db, "submissions"), where("studentId", "==", currentUser.uid));
-      const snap = await getDocs(q);
-      submissionsList.innerHTML = "<h4 class='font-bold text-sm'>የፈተና ውጤቶች</h4>" + snap.docs.map(d => {
-        const s = d.data();
-        return `<div class="text-sm border rounded p-2"><b>${s.studentEmail}</b> — መልስ፡ ${s.studentAnswer} | ውጤት፡ ${s.score ?? "በመጠባበቅ ላይ"} | ምላሽ፡ ${s.adminFeedback || "-"}</div>`;
-      }).join("");
-    }
 
     // Private Notes
     document.getElementById("noteForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       await addDoc(collection(db, "private_notes"), {
         ownerId: currentUser.uid,
-        content: noteContent.value.trim(),
+        content: document.getElementById("noteContent").value.trim(),
         createdAt: serverTimestamp()
       });
       e.target.reset();
+      notify("የግል ማስታወሻ ተቀምጧል።");
       await loadNotes();
     });
 
     async function loadNotes() {
+      const notesList = document.getElementById("notesList");
       const snap = await getDocs(query(collection(db, "private_notes"), where("ownerId", "==", currentUser.uid)));
       notesList.innerHTML = snap.docs.map(d =>
-        `<div class="border rounded-lg p-3 text-sm bg-amber-50/50">${d.data().content}</div>`
+        `<div class="border rounded-lg p-3 text-sm bg-amber-50/50">${escapeHtml(d.data().content)}</div>`
       ).join("") || "<p class='text-xs text-slate-500'>የግል ማስታወሻ የለም።</p>";
     }
   </script>
