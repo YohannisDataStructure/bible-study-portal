@@ -157,7 +157,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
     import {
-      getFirestore, collection, addDoc, getDoc, getDocs, doc, query, where, orderBy, updateDoc, serverTimestamp
+      getFirestore, collection, addDoc, getDoc, getDocs, doc, query, where, orderBy, updateDoc, deleteDoc, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -376,7 +376,17 @@
         } else if (l.type === "video") {
           media = `<a href="${escapeHtml(cleanContent)}" target="_blank" rel="noopener" class="text-indigo-700 underline text-sm break-all">ቪዲዮውን ይክፈቱ</a>`;
         }
-        return `<div class="border rounded-lg p-4 space-y-1"><div class="font-bold text-indigo-900">${escapeHtml(l.title)} <span class="text-xs font-normal text-slate-500">(${escapeHtml((l.type || "text").toUpperCase())})</span></div>${media}</div>`;
+        const deleteBtn = currentRole === "admin"
+          ? `<button onclick="window.deleteItem('lessons','${d.id}')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs px-3 py-1 rounded-lg">ሰርዝ</button>`
+          : "";
+        return `
+          <div class="border rounded-lg p-4 space-y-1">
+            <div class="flex items-start justify-between gap-2">
+              <div class="font-bold text-indigo-900">${escapeHtml(l.title)} <span class="text-xs font-normal text-slate-500">(${escapeHtml((l.type || "text").toUpperCase())})</span></div>
+              ${deleteBtn}
+            </div>
+            ${media}
+          </div>`;
       }).join("") || "<p class='text-sm text-slate-500'>ገና ትምህርት አልተጫነም።</p>";
     }
 
@@ -407,9 +417,15 @@
         const inputHtml = ex.questionType === "multiple_choice"
           ? (ex.options || []).map(opt => `<label class="block text-sm"><input type="radio" name="ex_${d.id}" value="${escapeHtml(opt)}" class="mr-2">${escapeHtml(opt)}</label>`).join("")
           : `<input type="text" id="ans_${d.id}" placeholder="አጭር መልስ..." class="w-full px-3 py-2 border rounded-lg text-sm" />`;
+        const deleteBtn = currentRole === "admin"
+          ? `<button onclick="window.deleteItem('exams','${d.id}')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs px-3 py-1 rounded-lg">ሰርዝ</button>`
+          : "";
         return `
           <div class="border rounded-lg p-4 space-y-2">
-            <p class="font-semibold">${escapeHtml(ex.question)}</p>
+            <div class="flex items-start justify-between gap-2">
+              <p class="font-semibold">${escapeHtml(ex.question)}</p>
+              ${deleteBtn}
+            </div>
             <div class="space-y-1">${inputHtml}</div>
             <button onclick="window.submitExam('${d.id}')"
               class="bg-emerald-700 text-white text-sm px-4 py-1.5 rounded-lg">መልስ አስገባ</button>
@@ -473,7 +489,18 @@
         const replyBox = currentRole === "admin"
           ? `<div class="mt-2 flex gap-2"><input id="rep_${d.id}" value="${escapeHtml(c.adminReply || "")}" placeholder="ምላሽ..." class="flex-1 px-2 py-1 border rounded text-sm" /><button onclick="window.replyComment('${d.id}')" class="bg-indigo-700 text-white text-xs px-3 py-1 rounded">መልስ</button></div>`
           : (c.adminReply ? `<p class="text-xs text-emerald-700 mt-1">የማናጀሩ ምላሽ፡ ${escapeHtml(c.adminReply)}</p>` : "");
-        return `<div class="border rounded-lg p-3"><p class="text-sm font-semibold">${escapeHtml(c.studentEmail)}</p><p class="text-sm">${escapeHtml(c.message)}</p>${replyBox}</div>`;
+        const deleteBtn = currentRole === "admin"
+          ? `<button onclick="window.deleteItem('comments','${d.id}')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs px-2.5 py-1 rounded">ሰርዝ</button>`
+          : "";
+        return `
+          <div class="border rounded-lg p-3 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-sm font-semibold">${escapeHtml(c.studentEmail)}</p>
+              ${deleteBtn}
+            </div>
+            <p class="text-sm">${escapeHtml(c.message)}</p>
+            ${replyBox}
+          </div>`;
       }).join("") || "<p class='text-xs text-slate-500'>አስተያየት የለም።</p>";
     }
 
@@ -543,7 +570,10 @@
                 <span class="font-bold text-slate-800">${escapeHtml(s.studentEmail || s.studentId)}</span>
                 <span class="text-xs text-slate-500 ml-2">• ${questionText}</span>
               </div>
-              ${qTypeBadge}
+              <div class="flex items-center gap-2">
+                ${qTypeBadge}
+                <button onclick="window.deleteItem('submissions','${d.id}')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs px-2.5 py-1 rounded">ሰርዝ</button>
+              </div>
             </div>
             <div class="bg-slate-50 border rounded p-2.5">
               <span class="text-xs text-slate-500 block mb-0.5">የተማሪው መልስ፡</span>
@@ -614,9 +644,25 @@
       const notesList = document.getElementById("notesList");
       const snap = await getDocs(query(collection(db, "private_notes"), where("ownerId", "==", currentUser.uid)));
       notesList.innerHTML = snap.docs.map(d =>
-        `<div class="border rounded-lg p-3 text-sm bg-amber-50/50">${escapeHtml(d.data().content)}</div>`
+        `<div class="border rounded-lg p-3 text-sm bg-amber-50/50 flex items-start justify-between gap-2">
+          <span class="whitespace-pre-line">${escapeHtml(d.data().content)}</span>
+          <button onclick="window.deleteItem('private_notes','${d.id}')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs px-2.5 py-1 rounded shrink-0">ሰርዝ</button>
+        </div>`
       ).join("") || "<p class='text-xs text-slate-500'>የግል ማስታወሻ የለም።</p>";
     }
+
+    // Delete helper
+    window.deleteItem = async (colName, id) => {
+      if (!confirm("ይህን መረጃ እርግጠኛ ነህ መሰረዝ ትፈልጋለህ?")) return;
+      try {
+        await deleteDoc(doc(db, colName, id));
+        notify("በተሳካ ሁኔታ ተሰርዟል።");
+        await loadAll();
+      } catch (err) {
+        console.error(err);
+        notify("መሰረዝ አልተቻለም። የ Firestore Rules (delete ፍቃድ) ያረጋግጡ።", "error");
+      }
+    };
   </script>
 </body>
 </html>
