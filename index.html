@@ -64,18 +64,22 @@
 
         <!-- Lessons -->
         <div id="tab-lessons" class="tab-panel bg-white rounded-xl shadow p-6 space-y-4">
-          <h3 class="text-xl font-bold text-indigo-900">ትምህርቶች (ጽሁፍ፣ ድምጽ፣ ቪዲዮ)</h3>
+          <h3 class="text-xl font-bold text-indigo-900">ትምህርቶች (ጽሁፍ፣ PDF፣ ድምጽ፣ ቪዲዮ)</h3>
           <form id="lessonForm" class="hidden space-y-3 border-b pb-5">
-            <input id="lessonTitle" type="text" required placeholder="የትምህርቱ ርዕስ" class="w-full px-3 py-2 border rounded-lg" />
+            <input id="lessonTitle" type="text" required placeholder="የትምህርቱ ርዕስ (ለምሳሌ፡ ደቀ መዝሙርነት)" class="w-full px-3 py-2 border rounded-lg" />
             <select id="lessonType" class="w-full px-3 py-2 border rounded-lg">
               <option value="text">ጽሁፍ</option>
+              <option value="pdf">PDF ፋይል (Google Drive ወይም GitHub ሊንክ)</option>
               <option value="audio">ድምጽ (Audio URL - MP3/Drive/Cloudinary)</option>
               <option value="video">ቪዲዮ (YouTube / Video URL)</option>
             </select>
-            <textarea id="lessonContent" rows="4" required placeholder="ጽሁፉን ወይም የድምጽ/ቪዲዮ ሊንኩን ያስገቡ" class="w-full px-3 py-2 border rounded-lg"></textarea>
-            <button class="bg-indigo-700 text-white px-5 py-2 rounded-lg">ትምህርት ጫን</button>
+            <p id="pdfHint" class="hidden text-xs text-indigo-700 bg-indigo-50 p-2.5 rounded-lg border border-indigo-100">
+              💡 PDF ለማስገባት፡ ፋይሉን በ <b>GitHub (bible-study-portal)</b> ወይም <b>Google Drive</b> ላይ ጫን፣ ከዚያ ሊንኩን ከታች ለጥፍ (Google Drive ከሆነ "Anyone with the link" መሆኑን አረጋግጥ)።
+            </p>
+            <textarea id="lessonContent" rows="4" required placeholder="ጽሁፉን ወይም የPDF / ድምጽ / ቪዲዮ ሊንኩን ያስገቡ" class="w-full px-3 py-2 border rounded-lg"></textarea>
+            <button class="bg-indigo-700 hover:bg-indigo-800 text-white px-5 py-2 rounded-lg">ትምህርት ጫን</button>
           </form>
-          <div id="lessonsList" class="space-y-3"></div>
+          <div id="lessonsList" class="space-y-4"></div>
         </div>
 
         <!-- Exams -->
@@ -158,6 +162,12 @@
     const loginError = document.getElementById("loginError");
     const navMenu = document.getElementById("navMenu");
     const globalNotice = document.getElementById("globalNotice");
+    const lessonTypeSelect = document.getElementById("lessonType");
+    const pdfHint = document.getElementById("pdfHint");
+
+    lessonTypeSelect.addEventListener("change", () => {
+      pdfHint.classList.toggle("hidden", lessonTypeSelect.value !== "pdf");
+    });
 
     function notify(msg, type = "info") {
       globalNotice.className = "rounded-lg px-4 py-3 text-sm font-medium border " + (
@@ -176,6 +186,16 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
+    }
+
+    // Converts Google Drive / GitHub PDF links into embeddable preview URLs
+    function getPdfEmbedUrl(url = "") {
+      const clean = url.trim();
+      const driveMatch = clean.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+      if (driveMatch) {
+        return `https://drive.google.com/file/d/${driveMatch[1]}/preview`;
+      }
+      return clean;
     }
 
     function showTab(tabName) {
@@ -273,6 +293,7 @@
         createdAt: serverTimestamp()
       });
       e.target.reset();
+      pdfHint.classList.add("hidden");
       notify("ትምህርቱ ተጭኗል።");
       await loadLessons();
     });
@@ -288,9 +309,24 @@
       lessonsList.innerHTML = snap.docs.map(d => {
         const l = d.data();
         let media = `<p class="text-sm text-slate-700 whitespace-pre-line">${escapeHtml(l.content)}</p>`;
-        if (l.type === "audio") media = `<audio controls class="w-full mt-2" src="${escapeHtml(l.content)}"></audio>`;
-        if (l.type === "video") media = `<a href="${escapeHtml(l.content)}" target="_blank" rel="noopener" class="text-indigo-700 underline text-sm">ቪዲዮውን ይክፈቱ</a>`;
-        return `<div class="border rounded-lg p-4"><div class="font-bold">${escapeHtml(l.title)} <span class="text-xs text-slate-500">(${escapeHtml(l.type)})</span></div>${media}</div>`;
+        if (l.type === "pdf") {
+          const embedUrl = getPdfEmbedUrl(l.content);
+          media = `
+            <div class="mt-2 space-y-2">
+              <div class="flex flex-wrap gap-2">
+                <a href="${escapeHtml(l.content)}" target="_blank" rel="noopener"
+                  class="inline-block bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">
+                  📄 PDF በአዲስ ገጽ ክፈት / አውርድ
+                </a>
+              </div>
+              <iframe src="${escapeHtml(embedUrl)}" class="w-full h-96 border rounded-lg bg-slate-50" loading="lazy"></iframe>
+            </div>`;
+        } else if (l.type === "audio") {
+          media = `<audio controls class="w-full mt-2" src="${escapeHtml(l.content)}"></audio>`;
+        } else if (l.type === "video") {
+          media = `<a href="${escapeHtml(l.content)}" target="_blank" rel="noopener" class="text-indigo-700 underline text-sm">ቪዲዮውን ይክፈቱ</a>`;
+        }
+        return `<div class="border rounded-lg p-4 space-y-1"><div class="font-bold text-indigo-900">${escapeHtml(l.title)} <span class="text-xs font-normal text-slate-500">(${escapeHtml(l.type.toUpperCase())})</span></div>${media}</div>`;
       }).join("") || "<p class='text-sm text-slate-500'>ገና ትምህርት አልተጫነም።</p>";
     }
 
@@ -403,7 +439,7 @@
       }
     };
 
-    // Submissions & Grading (single authoritative implementation)
+    // Submissions & Grading
     async function loadSubmissions() {
       const submissionsList = document.getElementById("submissionsList");
       let snap;
