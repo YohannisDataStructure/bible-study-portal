@@ -2,41 +2,52 @@
 <html lang="am">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#312e81" />
   <title>የወንጌል አርበኞች የመጽሐፍ ቅዱስ ጥናት</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Noto Sans Ethiopic', sans-serif; }
+    html, body {
+      font-family: 'Noto Sans Ethiopic', sans-serif;
+      line-height: 1.65;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen">
+<body class="bg-gradient-to-b from-indigo-50/70 via-slate-100 to-slate-200/80 text-slate-800 min-h-screen">
 
   <!-- 1. LOGIN PAGE -->
-  <section id="loginSection" class="min-h-screen flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-md rounded-2xl shadow-lg p-8 border border-slate-200">
+  <section id="loginSection" class="min-h-screen flex items-center justify-center p-4 sm:p-6">
+    <div class="bg-white/95 backdrop-blur w-full max-w-md rounded-3xl shadow-xl p-6 sm:p-8 border border-indigo-100">
       <div class="text-center mb-6">
-        <h1 class="text-2xl font-bold text-indigo-900">የወንጌል አርበኞች</h1>
-        <p class="text-sm text-slate-500 mt-1">የመጽሐፍ ቅዱስ ጥናትና ፈተና መግቢያ</p>
+        <div class="mx-auto mb-3 w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-800 to-violet-700 text-white flex items-center justify-center text-2xl shadow-md">
+          ✝
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-bold text-indigo-950 tracking-tight">የወንጌል አርበኞች</h1>
+        <p class="text-sm text-slate-500 mt-1.5">የመጽሐፍ ቅዱስ ጥናትና ፈተና መግቢያ</p>
       </div>
       <form id="loginForm" class="space-y-4">
         <div>
-          <label class="block text-sm font-semibold mb-1">ኢሜይል / መለያ</label>
+          <label class="block text-sm font-semibold text-slate-700 mb-1.5">ኢሜይል / መለያ</label>
           <input id="loginEmail" type="email" required autocomplete="username" placeholder="name@example.com"
-            class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 text-base" />
         </div>
         <div>
-          <label class="block text-sm font-semibold mb-1">ፓስወርድ</label>
+          <label class="block text-sm font-semibold text-slate-700 mb-1.5">ፓስወርድ</label>
           <input id="loginPassword" type="password" required autocomplete="current-password" placeholder="••••••••"
-            class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 text-base" />
         </div>
         <button id="loginBtn" type="submit"
-          class="w-full bg-indigo-700 hover:bg-indigo-800 disabled:opacity-60 text-white font-semibold py-2.5 rounded-lg transition">
+          class="w-full bg-gradient-to-r from-indigo-800 to-indigo-700 hover:from-indigo-900 hover:to-indigo-800 disabled:opacity-60 text-white font-semibold py-3 rounded-xl shadow-md transition active:scale-[0.99]">
           ግባ (Login)
         </button>
       </form>
-      <p id="loginError" class="text-red-600 text-sm mt-3 hidden"></p>
-      <p class="text-xs text-slate-400 text-center mt-5">
+      <p id="loginError" class="text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5 text-sm mt-4 hidden"></p>
+      <p class="text-xs text-slate-400 text-center mt-6 leading-relaxed">
         አካውንት በራስ አይከፈትም — ማናጀሩ የሰጠውን መረጃ ብቻ ይጠቀሙ።
       </p>
     </div>
@@ -44,108 +55,114 @@
 
   <!-- 2. APP SHELL (ADMIN & STUDENT) -->
   <section id="appSection" class="hidden min-h-screen flex flex-col">
-    <header class="bg-indigo-900 text-white px-6 py-4 flex flex-wrap items-center justify-between gap-3 shadow">
-      <div>
-        <h2 class="font-bold text-lg">የወንጌል አርበኞች የመጽሐፍ ቅዱስ ጥናት</h2>
-        <p id="userBadge" class="text-xs text-indigo-200"></p>
-      </div>
-      <div class="flex items-center gap-2">
-        <button id="logoutBtn" class="bg-rose-600 hover:bg-rose-700 text-sm px-4 py-2 rounded-lg">ውጣ</button>
+    <header class="sticky top-0 z-30 bg-gradient-to-r from-indigo-950 via-indigo-900 to-violet-900 text-white px-4 sm:px-6 py-3.5 shadow-lg">
+      <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <h2 class="font-bold text-base sm:text-lg truncate">የወንጌል አርበኞች የመጽሐፍ ቅዱስ ጥናት</h2>
+          <p id="userBadge" class="text-[11px] sm:text-xs text-indigo-200 truncate"></p>
+        </div>
+        <button id="logoutBtn" class="bg-rose-600/95 hover:bg-rose-600 text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl shrink-0 shadow transition active:scale-95">
+          ውጣ
+        </button>
       </div>
     </header>
 
-    <div class="flex-1 max-w-6xl w-full mx-auto p-6 grid grid-cols-1 md:grid-cols-4 gap-6">
-      <!-- Sidebar -->
-      <aside id="navMenu" class="bg-white rounded-xl shadow p-4 space-y-2 h-fit md:col-span-1"></aside>
+    <div class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 grid grid-cols-1 md:grid-cols-4 gap-4 sm:gap-6">
+      <!-- Sidebar / Mobile Horizontal Pills -->
+      <aside class="md:col-span-1 md:sticky md:top-24 h-fit">
+        <nav id="navMenu" class="bg-white/95 rounded-2xl shadow-sm border border-slate-200/80 p-2 md:p-3 flex md:flex-col gap-1.5 overflow-x-auto no-scrollbar"></nav>
+      </aside>
 
       <!-- Main Content -->
-      <main class="md:col-span-3 space-y-6">
-        <div id="globalNotice" class="hidden rounded-lg px-4 py-3 text-sm font-medium border"></div>
+      <main class="md:col-span-3 space-y-4 sm:space-y-6 min-w-0">
+        <div id="globalNotice" class="hidden rounded-2xl px-4 py-3 text-sm font-medium border shadow-sm"></div>
 
         <!-- Lessons -->
-        <div id="tab-lessons" class="tab-panel bg-white rounded-xl shadow p-6 space-y-4">
-          <h3 class="text-xl font-bold text-indigo-900">ትምህርቶች (ጽሁፍ፣ PDF፣ ድምጽ፣ ቪዲዮ)</h3>
+        <div id="tab-lessons" class="tab-panel bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-lg sm:text-xl font-bold text-indigo-950">ትምህርቶች (ጽሁፍ፣ PDF፣ ድምጽ፣ ቪዲዮ)</h3>
+          </div>
 
           <!-- Local PDF reader (no GitHub upload needed) -->
-          <div class="border border-indigo-100 bg-indigo-50/60 rounded-xl p-4 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h4 class="font-bold text-sm text-indigo-900">📄 ከኮምፒውተር PDF በቀጥታ ክፈት (GitHub ሳይጫን)</h4>
-                <p class="text-xs text-slate-600">ፋይሉ በአካባቢዎ ብራውዘር ውስጥ ብቻ ይከፈታል፤ ወደ ዳታቤዝ ወይም GitHub አይላክም።</p>
+          <div class="border border-indigo-200/80 bg-gradient-to-br from-indigo-50/80 to-violet-50/50 rounded-2xl p-4 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="min-w-0">
+                <h4 class="font-bold text-sm text-indigo-950">📄 ከኮምፒውተር/ስልክ PDF በቀጥታ ክፈት</h4>
+                <p class="text-xs text-slate-600 mt-0.5">ፋይሉ በመሣሪያዎ ብራውዘር ውስጥ ብቻ ይከፈታል፤ ወደ ዳታቤዝ ወይም GitHub አይላክም።</p>
               </div>
-              <label class="cursor-pointer bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-semibold px-4 py-2 rounded-lg">
+              <label class="cursor-pointer bg-indigo-800 hover:bg-indigo-900 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl text-center shrink-0 shadow-sm transition active:scale-95">
                 PDF ፋይል ምረጥ
                 <input id="localPdfInput" type="file" accept="application/pdf,.pdf" class="hidden" />
               </label>
             </div>
-            <div id="localPdfViewerBox" class="hidden space-y-2">
-              <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div id="localPdfViewerBox" class="hidden space-y-2.5 pt-1">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs bg-white px-3 py-2 rounded-xl border">
                 <span id="localPdfName" class="font-semibold text-slate-700 break-all"></span>
                 <a id="localPdfOpenLink" href="#" target="_blank" rel="noopener"
-                  class="text-indigo-700 underline font-semibold">በአዲስ ገጽ ክፈት</a>
+                  class="text-indigo-700 underline font-semibold shrink-0">በአዲስ ገጽ ክፈት</a>
               </div>
-              <iframe id="localPdfFrame" src="" class="w-full h-96 border rounded-lg bg-white"></iframe>
+              <iframe id="localPdfFrame" src="" class="w-full h-72 sm:h-96 border rounded-xl bg-white"></iframe>
             </div>
           </div>
 
-          <form id="lessonForm" class="hidden space-y-3 border-b pb-5">
-            <input id="lessonTitle" type="text" required placeholder="የትምህርቱ ርዕስ (ለምሳሌ፡ ደቀ መዝሙርነት)" class="w-full px-3 py-2 border rounded-lg" />
-            <select id="lessonType" class="w-full px-3 py-2 border rounded-lg">
+          <form id="lessonForm" class="hidden space-y-3 border-b border-slate-200 pb-5">
+            <input id="lessonTitle" type="text" required placeholder="የትምህርቱ ርዕስ (ለምሳሌ፡ ደቀ መዝሙርነት)" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <select id="lessonType" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm sm:text-base bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
               <option value="text">ጽሁፍ</option>
               <option value="pdf">PDF ፋይል (Google Drive ወይም GitHub ሊንክ)</option>
               <option value="audio">ድምጽ (Audio URL - MP3/Drive/Cloudinary)</option>
               <option value="video">ቪዲዮ (YouTube / Video URL)</option>
             </select>
-            <p id="pdfHint" class="hidden text-xs text-indigo-700 bg-indigo-50 p-2.5 rounded-lg border border-indigo-100">
+            <p id="pdfHint" class="hidden text-xs text-indigo-800 bg-indigo-50 p-3 rounded-xl border border-indigo-200">
               💡 ሊንክ ለማስቀመጥ የ Google Drive (Anyone with the link) ወይም GitHub Raw/Pages ሊንክ ያስገቡ (ያለ `[...](...)` ቅንፍ)።
             </p>
-            <textarea id="lessonContent" rows="4" required placeholder="ጽሁፉን ወይም የPDF / ድምጽ / ቪዲዮ ሊንኩን ያስገቡ" class="w-full px-3 py-2 border rounded-lg"></textarea>
-            <button class="bg-indigo-700 hover:bg-indigo-800 text-white px-5 py-2 rounded-lg">ትምህርት ጫን</button>
+            <textarea id="lessonContent" rows="4" required placeholder="ጽሁፉን ወይም የPDF / ድምጽ / ቪዲዮ ሊንኩን ያስገቡ" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+            <button class="w-full sm:w-auto bg-indigo-800 hover:bg-indigo-900 text-white font-semibold px-6 py-2.5 rounded-xl shadow-sm transition">ትምህርት ጫን</button>
           </form>
           <div id="lessonsList" class="space-y-4"></div>
         </div>
 
         <!-- Exams -->
-        <div id="tab-exams" class="tab-panel hidden bg-white rounded-xl shadow p-6 space-y-4">
-          <h3 class="text-xl font-bold text-indigo-900">ፈተናዎች (ምርጫ እና አጭር መልስ)</h3>
-          <form id="examForm" class="hidden space-y-3 border-b pb-5">
-            <input id="examQuestion" type="text" required placeholder="ጥያቄው" class="w-full px-3 py-2 border rounded-lg" />
-            <select id="examType" class="w-full px-3 py-2 border rounded-lg">
+        <div id="tab-exams" class="tab-panel hidden bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-6 space-y-4">
+          <h3 class="text-lg sm:text-xl font-bold text-indigo-950">ፈተናዎች (ምርጫ እና አጭር መልስ)</h3>
+          <form id="examForm" class="hidden space-y-3 border-b border-slate-200 pb-5">
+            <input id="examQuestion" type="text" required placeholder="ጥያቄው" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm sm:text-base" />
+            <select id="examType" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm sm:text-base bg-white">
               <option value="multiple_choice">ምርጫ</option>
               <option value="short_answer">አጭር መልስ</option>
             </select>
-            <input id="examOptions" type="text" placeholder="ምርጫዎች በኮማ ይለዩ (ለምሳሌ፡ ሐ፣ ሉቃስ፣ ዮሐንስ፣ ማቴዎስ)" class="w-full px-3 py-2 border rounded-lg" />
-            <input id="examAnswer" type="text" placeholder="ትክክለኛ መልስ (ለምርጫ)" class="w-full px-3 py-2 border rounded-lg" />
-            <button class="bg-indigo-700 text-white px-5 py-2 rounded-lg">ፈተና አክል</button>
+            <input id="examOptions" type="text" placeholder="ምርጫዎች በኮማ ይለዩ (ለምሳሌ፡ ሐ፣ ሉቃስ፣ ዮሐንስ፣ ማቴዎስ)" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm sm:text-base" />
+            <input id="examAnswer" type="text" placeholder="ትክክለኛ መልስ (ለምርጫ)" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm sm:text-base" />
+            <button class="w-full sm:w-auto bg-indigo-800 hover:bg-indigo-900 text-white font-semibold px-6 py-2.5 rounded-xl">ፈተና አክል</button>
           </form>
           <div id="examsList" class="space-y-4"></div>
         </div>
 
         <!-- Comments & Results -->
-        <div id="tab-comments" class="tab-panel hidden bg-white rounded-xl shadow p-6 space-y-5">
-          <h3 class="text-xl font-bold text-indigo-900">አስተያየት፣ ምላሽ እና ውጤት</h3>
-          <form id="commentForm" class="flex gap-2">
-            <input id="commentInput" type="text" required placeholder="አስተያየት ወይም ጥያቄ ይጻፉ..." class="flex-1 px-3 py-2 border rounded-lg" />
-            <button class="bg-indigo-700 text-white px-4 py-2 rounded-lg">ላክ</button>
+        <div id="tab-comments" class="tab-panel hidden bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-6 space-y-5">
+          <h3 class="text-lg sm:text-xl font-bold text-indigo-950">አስተያየት፣ ምላሽ እና ውጤት</h3>
+          <form id="commentForm" class="flex flex-col sm:flex-row gap-2.5">
+            <input id="commentInput" type="text" required placeholder="አስተያየት ወይም ጥያቄ ይጻፉ..." class="flex-1 px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm sm:text-base" />
+            <button class="bg-indigo-800 hover:bg-indigo-900 text-white font-semibold px-5 py-2.5 rounded-xl shrink-0">ላክ</button>
           </form>
           <div id="commentsList" class="space-y-3"></div>
-          <div id="submissionsList" class="space-y-3 pt-4 border-t"></div>
+          <div id="submissionsList" class="space-y-3 pt-4 border-t border-slate-200"></div>
         </div>
 
         <!-- Private Notes (Owner Only) -->
-        <div id="tab-notes" class="tab-panel hidden bg-white rounded-xl shadow p-6 space-y-4">
-          <h3 class="text-xl font-bold text-indigo-900">የግል ማስታወሻ (ማንም አያየውም)</h3>
+        <div id="tab-notes" class="tab-panel hidden bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-6 space-y-4">
+          <h3 class="text-lg sm:text-xl font-bold text-indigo-950">የግል ማስታወሻ (ማንም አያየውም)</h3>
           <form id="noteForm" class="space-y-3">
-            <textarea id="noteContent" rows="4" required placeholder="የግል መረጃዎን እዚህ ያስቀምጡ..." class="w-full px-3 py-2 border rounded-lg"></textarea>
-            <button class="bg-emerald-700 text-white px-5 py-2 rounded-lg">አስቀምጥ</button>
+            <textarea id="noteContent" rows="4" required placeholder="የግል መረጃዎን እዚህ ያስቀምጡ..." class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm sm:text-base"></textarea>
+            <button class="w-full sm:w-auto bg-emerald-700 hover:bg-emerald-800 text-white font-semibold px-6 py-2.5 rounded-xl">አስቀምጥ</button>
           </form>
-          <div id="notesList" class="space-y-2"></div>
+          <div id="notesList" class="space-y-2.5"></div>
         </div>
 
         <!-- Admin Students Info -->
-        <div id="tab-students" class="tab-panel hidden bg-white rounded-xl shadow p-6 space-y-3">
-          <h3 class="text-xl font-bold text-indigo-900">የተማሪ አካውንት እና ፓስወርድ አስተዳደር</h3>
-          <p class="text-sm text-slate-600">
+        <div id="tab-students" class="tab-panel hidden bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-6 space-y-3">
+          <h3 class="text-lg sm:text-xl font-bold text-indigo-950">የተማሪ አካውንት እና ፓስወርድ አስተዳደር</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
             በነፃው (Client-only) ቅንብር፣ ማናጀሩ በ <b>Firebase Authentication → Users</b> አዲስ ተማሪ ይፈጥራል፣ ፓስወርድ ይቀይራል (Reset password)፣ እና በ Firestore <b>users/{uid}</b> ውስጥ <code>role: "student"</code> ያስቀምጣል።
           </p>
         </div>
@@ -176,6 +193,7 @@
 
     let currentUser = null;
     let currentRole = "student";
+    let activeTab = "lessons";
     let lastLocalPdfUrl = null;
     const examsCache = new Map();
 
@@ -189,7 +207,6 @@
     const lessonTypeSelect = document.getElementById("lessonType");
     const pdfHint = document.getElementById("pdfHint");
 
-    // Local PDF picker (browser-only, no GitHub upload)
     const localPdfInput = document.getElementById("localPdfInput");
     const localPdfViewerBox = document.getElementById("localPdfViewerBox");
     const localPdfName = document.getElementById("localPdfName");
@@ -214,7 +231,7 @@
     });
 
     function notify(msg, type = "info") {
-      globalNotice.className = "rounded-lg px-4 py-3 text-sm font-medium border " + (
+      globalNotice.className = "rounded-2xl px-4 py-3 text-sm font-medium border shadow-sm " + (
         type === "error"
           ? "bg-rose-50 text-rose-800 border-rose-200"
           : "bg-emerald-50 text-emerald-800 border-emerald-200"
@@ -248,26 +265,37 @@
     }
 
     function showTab(tabName) {
+      activeTab = tabName;
       document.querySelectorAll(".tab-panel").forEach(el => el.classList.add("hidden"));
       document.getElementById(`tab-${tabName}`).classList.remove("hidden");
+      navMenu.querySelectorAll(".nav-btn").forEach(btn => {
+        const isActive = btn.dataset.tab === tabName;
+        btn.className = isActive
+          ? "nav-btn shrink-0 md:w-full text-left px-4 py-2.5 rounded-xl bg-indigo-800 text-white font-semibold text-sm shadow-sm transition"
+          : "nav-btn shrink-0 md:w-full text-left px-4 py-2.5 rounded-xl hover:bg-indigo-50 text-slate-700 font-semibold text-sm transition";
+      });
     }
 
     function buildMenu(role) {
       const items = [
-        { id: "lessons", label: "ትምህርቶች" },
-        { id: "exams", label: "ፈተናዎች" },
-        { id: "comments", label: "አስተያየትና ውጤት" },
-        { id: "notes", label: "የግል ማስታወሻ" }
+        { id: "lessons", label: "📚 ትምህርቶች" },
+        { id: "exams", label: "📝 ፈተናዎች" },
+        { id: "comments", label: "💬 አስተያየትና ውጤት" },
+        { id: "notes", label: "🔒 የግል ማስታወሻ" }
       ];
-      if (role === "admin") items.push({ id: "students", label: "ተማሪ/ፓስወርድ (Admin)" });
+      if (role === "admin") items.push({ id: "students", label: "👥 ተማሪ/ፓስወርድ" });
 
       navMenu.innerHTML = items.map(item =>
-        `<button data-tab="${item.id}" class="nav-btn w-full text-left px-4 py-2.5 rounded-lg hover:bg-indigo-50 font-semibold text-slate-700">${item.label}</button>`
+        `<button data-tab="${item.id}" class="nav-btn shrink-0 md:w-full text-left px-4 py-2.5 rounded-xl font-semibold text-sm transition">${item.label}</button>`
       ).join("");
 
       navMenu.querySelectorAll(".nav-btn").forEach(btn => {
-        btn.addEventListener("click", () => showTab(btn.dataset.tab));
+        btn.addEventListener("click", () => {
+          showTab(btn.dataset.tab);
+          btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+        });
       });
+      showTab(activeTab);
     }
 
     loginForm.addEventListener("submit", async (e) => {
@@ -358,18 +386,18 @@
       lessonsList.innerHTML = snap.docs.map(d => {
         const l = d.data();
         const cleanContent = normalizeLessonContent(l.content || "");
-        let media = `<p class="text-sm text-slate-700 whitespace-pre-line break-all">${escapeHtml(cleanContent)}</p>`;
+        let media = `<p class="text-sm text-slate-700 whitespace-pre-line break-words">${escapeHtml(cleanContent)}</p>`;
         if (l.type === "pdf") {
           const embedUrl = getPdfEmbedUrl(cleanContent);
           media = `
-            <div class="mt-2 space-y-2">
+            <div class="mt-2.5 space-y-2.5">
               <div class="flex flex-wrap gap-2">
                 <a href="${escapeHtml(cleanContent)}" target="_blank" rel="noopener"
-                  class="inline-block bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">
+                  class="inline-block bg-indigo-800 hover:bg-indigo-900 text-white text-xs font-semibold px-3.5 py-2 rounded-xl">
                   📄 PDF በአዲስ ገጽ ክፈት / አውርድ
                 </a>
               </div>
-              <iframe src="${escapeHtml(embedUrl)}" class="w-full h-96 border rounded-lg bg-slate-50" loading="lazy"></iframe>
+              <iframe src="${escapeHtml(embedUrl)}" class="w-full h-72 sm:h-96 border rounded-xl bg-slate-50" loading="lazy"></iframe>
             </div>`;
         } else if (l.type === "audio") {
           media = `<audio controls class="w-full mt-2" src="${escapeHtml(cleanContent)}"></audio>`;
@@ -377,12 +405,12 @@
           media = `<a href="${escapeHtml(cleanContent)}" target="_blank" rel="noopener" class="text-indigo-700 underline text-sm break-all">ቪዲዮውን ይክፈቱ</a>`;
         }
         const deleteBtn = currentRole === "admin"
-          ? `<button onclick="window.deleteItem('lessons','${d.id}')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs px-3 py-1 rounded-lg">ሰርዝ</button>`
+          ? `<button onclick="window.deleteItem('lessons','${d.id}')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs px-3 py-1.5 rounded-xl shrink-0">ሰርዝ</button>`
           : "";
         return `
-          <div class="border rounded-lg p-4 space-y-1">
+          <div class="border border-slate-200/90 rounded-2xl p-4 space-y-1.5 bg-slate-50/40">
             <div class="flex items-start justify-between gap-2">
-              <div class="font-bold text-indigo-900">${escapeHtml(l.title)} <span class="text-xs font-normal text-slate-500">(${escapeHtml((l.type || "text").toUpperCase())})</span></div>
+              <div class="font-bold text-indigo-950 text-sm sm:text-base">${escapeHtml(l.title)} <span class="text-xs font-normal text-slate-500">(${escapeHtml((l.type || "text").toUpperCase())})</span></div>
               ${deleteBtn}
             </div>
             ${media}
@@ -415,20 +443,20 @@
       examsList.innerHTML = snap.docs.map(d => {
         const ex = d.data();
         const inputHtml = ex.questionType === "multiple_choice"
-          ? (ex.options || []).map(opt => `<label class="block text-sm"><input type="radio" name="ex_${d.id}" value="${escapeHtml(opt)}" class="mr-2">${escapeHtml(opt)}</label>`).join("")
-          : `<input type="text" id="ans_${d.id}" placeholder="አጭር መልስ..." class="w-full px-3 py-2 border rounded-lg text-sm" />`;
+          ? (ex.options || []).map(opt => `<label class="flex items-center gap-2 text-sm py-1"><input type="radio" name="ex_${d.id}" value="${escapeHtml(opt)}">${escapeHtml(opt)}</label>`).join("")
+          : `<input type="text" id="ans_${d.id}" placeholder="አጭር መልስ..." class="w-full px-3.5 py-2.5 border rounded-xl text-sm" />`;
         const deleteBtn = currentRole === "admin"
-          ? `<button onclick="window.deleteItem('exams','${d.id}')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs px-3 py-1 rounded-lg">ሰርዝ</button>`
+          ? `<button onclick="window.deleteItem('exams','${d.id}')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs px-3 py-1.5 rounded-xl shrink-0">ሰርዝ</button>`
           : "";
         return `
-          <div class="border rounded-lg p-4 space-y-2">
+          <div class="border border-slate-200/90 rounded-2xl p-4 space-y-2.5 bg-slate-50/40">
             <div class="flex items-start justify-between gap-2">
-              <p class="font-semibold">${escapeHtml(ex.question)}</p>
+              <p class="font-semibold text-sm sm:text-base">${escapeHtml(ex.question)}</p>
               ${deleteBtn}
             </div>
             <div class="space-y-1">${inputHtml}</div>
             <button onclick="window.submitExam('${d.id}')"
-              class="bg-emerald-700 text-white text-sm px-4 py-1.5 rounded-lg">መልስ አስገባ</button>
+              class="w-full sm:w-auto bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold px-5 py-2 rounded-xl">መልስ አስገባ</button>
           </div>`;
       }).join("") || "<p class='text-sm text-slate-500'>ፈተና የለም።</p>";
     }
@@ -487,18 +515,18 @@
       commentsList.innerHTML = snap.docs.map(d => {
         const c = d.data();
         const replyBox = currentRole === "admin"
-          ? `<div class="mt-2 flex gap-2"><input id="rep_${d.id}" value="${escapeHtml(c.adminReply || "")}" placeholder="ምላሽ..." class="flex-1 px-2 py-1 border rounded text-sm" /><button onclick="window.replyComment('${d.id}')" class="bg-indigo-700 text-white text-xs px-3 py-1 rounded">መልስ</button></div>`
-          : (c.adminReply ? `<p class="text-xs text-emerald-700 mt-1">የማናጀሩ ምላሽ፡ ${escapeHtml(c.adminReply)}</p>` : "");
+          ? `<div class="mt-2 flex flex-col sm:flex-row gap-2"><input id="rep_${d.id}" value="${escapeHtml(c.adminReply || "")}" placeholder="ምላሽ..." class="flex-1 px-3 py-1.5 border rounded-xl text-sm" /><button onclick="window.replyComment('${d.id}')" class="bg-indigo-800 text-white text-xs font-semibold px-4 py-2 rounded-xl">መልስ</button></div>`
+          : (c.adminReply ? `<p class="text-xs text-emerald-700 mt-1 font-medium">የማናጀሩ ምላሽ፡ ${escapeHtml(c.adminReply)}</p>` : "");
         const deleteBtn = currentRole === "admin"
-          ? `<button onclick="window.deleteItem('comments','${d.id}')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs px-2.5 py-1 rounded">ሰርዝ</button>`
+          ? `<button onclick="window.deleteItem('comments','${d.id}')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs px-2.5 py-1 rounded-xl shrink-0">ሰርዝ</button>`
           : "";
         return `
-          <div class="border rounded-lg p-3 space-y-1">
+          <div class="border border-slate-200/90 rounded-2xl p-3.5 space-y-1 bg-slate-50/40">
             <div class="flex items-center justify-between gap-2">
-              <p class="text-sm font-semibold">${escapeHtml(c.studentEmail)}</p>
+              <p class="text-sm font-semibold text-indigo-950 truncate">${escapeHtml(c.studentEmail)}</p>
               ${deleteBtn}
             </div>
-            <p class="text-sm">${escapeHtml(c.message)}</p>
+            <p class="text-sm text-slate-700">${escapeHtml(c.message)}</p>
             ${replyBox}
           </div>`;
       }).join("") || "<p class='text-xs text-slate-500'>አስተያየት የለም።</p>";
@@ -531,7 +559,7 @@
           : await getDocs(query(collection(db, "submissions"), where("studentId", "==", currentUser.uid)));
       }
 
-      const header = "<h4 class='font-bold text-sm text-indigo-900'>የፈተና ውጤቶችና እርማት</h4>";
+      const header = "<h4 class='font-bold text-sm text-indigo-950'>የፈተና ውጤቶችና እርማት</h4>";
       if (snap.empty) {
         submissionsList.innerHTML = header + "<p class='text-xs text-slate-500'>ገና የተላከ ፈተና የለም።</p>";
         return;
@@ -542,8 +570,8 @@
         const exam = examsCache.get(s.examId) || {};
         const questionText = exam.question ? escapeHtml(exam.question) : `ፈተና (${escapeHtml(s.examId || "-")})`;
         const qTypeBadge = exam.questionType === "short_answer"
-          ? "<span class='text-xs bg-amber-100 text-amber-800 px-2 py-0.5 rounded'>አጭር መልስ</span>"
-          : "<span class='text-xs bg-slate-100 text-slate-700 px-2 py-0.5 rounded'>ምርጫ</span>";
+          ? "<span class='text-xs bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full'>አጭር መልስ</span>"
+          : "<span class='text-xs bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full'>ምርጫ</span>";
 
         const scoreDisplay = (s.score === null || s.score === undefined || s.score === "")
           ? "<span class='text-amber-700 font-semibold'>በመጠባበቅ ላይ</span>"
@@ -551,9 +579,9 @@
 
         if (currentRole !== "admin") {
           return `
-            <div class="border rounded-lg p-3 bg-slate-50 space-y-1 text-sm">
+            <div class="border rounded-2xl p-3.5 bg-slate-50 space-y-1 text-sm">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="font-semibold text-indigo-900">${questionText}</span>
+                <span class="font-semibold text-indigo-950">${questionText}</span>
                 ${qTypeBadge}
               </div>
               <p><span class="text-slate-500">መልስዎ፡</span> ${escapeHtml(s.studentAnswer)}</p>
@@ -564,32 +592,32 @@
 
         const scoreVal = (s.score === null || s.score === undefined) ? "" : s.score;
         return `
-          <div class="border rounded-lg p-4 bg-white space-y-3 text-sm shadow-sm">
+          <div class="border rounded-2xl p-4 bg-white space-y-3 text-sm shadow-sm">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <span class="font-bold text-slate-800">${escapeHtml(s.studentEmail || s.studentId)}</span>
-                <span class="text-xs text-slate-500 ml-2">• ${questionText}</span>
+              <div class="min-w-0">
+                <span class="font-bold text-slate-800 break-all">${escapeHtml(s.studentEmail || s.studentId)}</span>
+                <span class="text-xs text-slate-500 block sm:inline sm:ml-2">• ${questionText}</span>
               </div>
               <div class="flex items-center gap-2">
                 ${qTypeBadge}
-                <button onclick="window.deleteItem('submissions','${d.id}')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs px-2.5 py-1 rounded">ሰርዝ</button>
+                <button onclick="window.deleteItem('submissions','${d.id}')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs px-2.5 py-1 rounded-xl">ሰርዝ</button>
               </div>
             </div>
-            <div class="bg-slate-50 border rounded p-2.5">
+            <div class="bg-slate-50 border rounded-xl p-2.5">
               <span class="text-xs text-slate-500 block mb-0.5">የተማሪው መልስ፡</span>
               <p class="text-slate-800 whitespace-pre-line">${escapeHtml(s.studentAnswer)}</p>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 items-center">
               <label class="text-xs font-semibold text-slate-600">ነጥብ (Score)</label>
               <input id="score_${d.id}" type="number" step="0.5" min="0" value="${escapeHtml(scoreVal)}"
-                placeholder="ለምሳሌ 5" class="px-2.5 py-1.5 border rounded-lg text-sm" />
+                placeholder="ለምሳሌ 5" class="px-3 py-2 border rounded-xl text-sm" />
               <input id="feedback_${d.id}" type="text" value="${escapeHtml(s.adminFeedback || "")}"
-                placeholder="የማናጀሩ አስተያየት..." class="sm:col-span-2 px-2.5 py-1.5 border rounded-lg text-sm" />
+                placeholder="የማናጀሩ አስተያየት..." class="sm:col-span-2 px-3 py-2 border rounded-xl text-sm" />
             </div>
-            <div class="flex items-center justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-2">
               <span id="gradeStatus_${d.id}" class="text-xs text-slate-500">የአሁን ውጤት፡ ${scoreDisplay}</span>
               <button onclick="window.gradeSubmission('${d.id}')"
-                class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-4 py-1.5 rounded-lg">
+                class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-4 py-2 rounded-xl">
                 ውጤት አስቀምጥ
               </button>
             </div>
@@ -644,9 +672,9 @@
       const notesList = document.getElementById("notesList");
       const snap = await getDocs(query(collection(db, "private_notes"), where("ownerId", "==", currentUser.uid)));
       notesList.innerHTML = snap.docs.map(d =>
-        `<div class="border rounded-lg p-3 text-sm bg-amber-50/50 flex items-start justify-between gap-2">
-          <span class="whitespace-pre-line">${escapeHtml(d.data().content)}</span>
-          <button onclick="window.deleteItem('private_notes','${d.id}')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs px-2.5 py-1 rounded shrink-0">ሰርዝ</button>
+        `<div class="border rounded-2xl p-3.5 text-sm bg-amber-50/60 flex items-start justify-between gap-2">
+          <span class="whitespace-pre-line break-words">${escapeHtml(d.data().content)}</span>
+          <button onclick="window.deleteItem('private_notes','${d.id}')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs px-2.5 py-1 rounded-xl shrink-0">ሰርዝ</button>
         </div>`
       ).join("") || "<p class='text-xs text-slate-500'>የግል ማስታወሻ የለም።</p>";
     }
